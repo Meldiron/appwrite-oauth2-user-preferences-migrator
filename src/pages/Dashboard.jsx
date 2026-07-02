@@ -4,6 +4,7 @@ import { useProject } from '../context/ProjectContext'
 import { listUsers, listAllUsers } from '../lib/adminApi'
 import MigrationModal from '../components/MigrationModal'
 import ProjectPicker from '../components/ProjectPicker'
+import Logo from '../components/Logo'
 
 const PAGE_SIZE = 25
 
@@ -141,7 +142,7 @@ export default function Dashboard() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand small">
-          <span className="dot" /> Preferences migrator
+          <Logo size={22} /> Preferences migrator
           {project && (
             <button className="project-pill" onClick={() => setPickerOpen(true)}>
               <span className="project-pill-name">{project.name}</span>

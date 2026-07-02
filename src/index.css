@@ -216,13 +216,6 @@ h2 {
   font-weight: 700;
   gap: 8px;
 }
-.brand .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--pink);
-  display: inline-block;
-}
 .login-card .btn-block {
   margin-top: 22px;
 }

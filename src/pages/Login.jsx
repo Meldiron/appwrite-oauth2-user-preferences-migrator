@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { account, config, resolveProvider } from '../lib/appwrite'
 import { useAuth } from '../context/AuthContext'
+import Logo from '../components/Logo'
 
 export default function Login() {
   const { user, loading } = useAuth()
@@ -37,6 +38,7 @@ export default function Login() {
     <div className="centered">
       <div className="card login-card">
         <div className="brand">
+          <Logo size={40} />
           <h1 className="gradient-text">Preferences migrator</h1>
         </div>
         <p className="muted">
