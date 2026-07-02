@@ -89,5 +89,9 @@ export async function getAuthorizedProjectIds(token) {
     .filter((d) => d.type === 'project' && Array.isArray(d.identifiers))
     .flatMap((d) => d.identifiers)
     .filter(Boolean)
+    // A '*' identifier is a wildcard grant ("all projects"). It doesn't name a
+    // concrete project we can resolve via the Project API or operate on, so drop
+    // it — the user has to authorize specific project ids instead.
+    .filter((id) => id !== '*')
   return Array.from(new Set(ids))
 }

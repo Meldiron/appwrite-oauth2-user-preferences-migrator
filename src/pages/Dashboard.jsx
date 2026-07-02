@@ -9,7 +9,7 @@ const PAGE_SIZE = 25
 
 export default function Dashboard() {
   const { user, logout } = useAuth()
-  const { project } = useProject()
+  const { project, refreshProjects, selectProject } = useProject()
   const projectId = project?.id || null
 
   const [users, setUsers] = useState([])
@@ -25,12 +25,37 @@ export default function Dashboard() {
   const [selectingAll, setSelectingAll] = useState(false)
 
   const [modalOpen, setModalOpen] = useState(false)
-  // Open the project picker automatically until a project is chosen.
-  const [pickerOpen, setPickerOpen] = useState(!project)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  // True while we're resolving the authorized projects to decide whether to
+  // auto-select the only one or open the picker.
+  const [resolvingProject, setResolvingProject] = useState(!project)
 
   useEffect(() => {
     document.title = 'Dashboard · Preferences migrator'
   }, [])
+
+  // When no project is chosen yet, resolve the authorized projects: if there's
+  // exactly one, select it automatically and skip the picker. Otherwise open
+  // the picker so the user can choose (or see an error / sign out when none are
+  // authorized).
+  useEffect(() => {
+    if (project) return
+    let cancelled = false
+    setResolvingProject(true)
+    ;(async () => {
+      const list = await refreshProjects()
+      if (cancelled) return
+      if (list.length === 1) {
+        selectProject(list[0])
+      } else {
+        setPickerOpen(true)
+      }
+      setResolvingProject(false)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [project, refreshProjects, selectProject])
 
   // Reset paging/selection whenever the active project changes.
   useEffect(() => {
@@ -133,7 +158,11 @@ export default function Dashboard() {
       </header>
 
       <main className="container">
-        {!project ? (
+        {resolvingProject ? (
+          <div className="loading-row" style={{ padding: '48px 0', justifyContent: 'center' }}>
+            <div className="spinner" /> <span>Loading projects…</span>
+          </div>
+        ) : !project ? (
           <div className="empty-state">
             <h1>No project selected</h1>
             <p className="muted">

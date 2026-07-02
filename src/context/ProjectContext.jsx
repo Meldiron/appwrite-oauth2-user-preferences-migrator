@@ -33,6 +33,14 @@ export function ProjectProvider({ children }) {
     try {
       const token = await getAccessToken()
       const ids = await getAuthorizedProjectIds(token)
+      // With no concrete project ids authorized (e.g. only a '*' wildcard grant,
+      // which we ignore), there's nothing to operate on. Ask the user to
+      // re-authorize with specific projects.
+      if (ids.length === 0) {
+        throw new Error(
+          'No specific project is authorized for this session. Sign out and sign in again, choosing one or more projects to manage.',
+        )
+      }
       // Resolve each authorized id to its full project in parallel. A single
       // failed lookup falls back to showing just the id rather than dropping
       // the whole list.
